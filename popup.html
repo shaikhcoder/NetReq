@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Netreq - Request Redirector</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Netreq</h1>
+    <p class="subtitle">Request URL Redirector</p>
+    
+    <div class="section">
+      <label class="toggle-label">
+        <input type="checkbox" id="enableToggle" class="toggle-input">
+        <span class="toggle-slider"></span>
+        <span class="toggle-text">Enable Redirection</span>
+      </label>
+    </div>
+
+    <div class="section">
+      <label for="sourcePrefix">Source URL Prefix:</label>
+      <input 
+        type="text" 
+        id="sourcePrefix" 
+        class="input-field" 
+        placeholder="https://backendhach.com"
+        disabled
+      >
+      <small>Requests starting with this URL will be redirected</small>
+    </div>
+
+    <div class="section">
+      <label for="targetUrl">Target/Redirect URL:</label>
+      <input 
+        type="text" 
+        id="targetUrl" 
+        class="input-field" 
+        placeholder="https://example.com"
+        disabled
+      >
+      <small>Requests will be redirected to this URL</small>
+    </div>
+
+    <div class="section">
+      <button id="saveBtn" class="btn btn-primary" disabled>Save Configuration</button>
+      <button id="resetBtn" class="btn btn-secondary">Reset</button>
+    </div>
+
+    <div class="status-section">
+      <h3>Status</h3>
+      <p id="statusText" class="status-text">Disabled</p>
+      <p id="configDisplay" class="config-display"></p>
+    </div>
+
+    <div class="info-section">
+      <h3>How to Use:</h3>
+      <ol>
+        <li>Enter your Source URL Prefix (e.g., https://backendhach.com)</li>
+        <li>Enter your Target/Redirect URL (e.g., https://example.com)</li>
+        <li>Click "Save Configuration"</li>
+        <li>Toggle "Enable Redirection" to activate</li>
+        <li>All requests to the source URL will be redirected to the target URL</li>
+        <li>All headers, parameters, and payloads will be preserved</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
