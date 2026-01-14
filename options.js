@@ -27,10 +27,30 @@ window.addEventListener('DOMContentLoaded', () => {
  */
 function loadConfiguration() {
   chrome.runtime.sendMessage({ action: 'getConfig' }, (config) => {
+    // Handle errors
+    if (chrome.runtime.lastError) {
+      console.error('[Netreq Options] Error loading config:', chrome.runtime.lastError);
+      config = {
+        enabled: false,
+        sourcePrefix: '',
+        targetUrl: ''
+      };
+    }
+    
+    if (!config) {
+      console.warn('[Netreq Options] Config is undefined, using defaults');
+      config = {
+        enabled: false,
+        sourcePrefix: '',
+        targetUrl: ''
+      };
+    }
+    
+    console.log('[Netreq Options] Configuration loaded:', config);
     sourcePrefix.value = config.sourcePrefix || '';
     targetUrl.value = config.targetUrl || '';
     enableExtension.checked = config.enabled || false;
-    addLog('Configuration loaded', 'info');
+    addLog('Configuration loaded from storage', 'info');
   });
 }
 

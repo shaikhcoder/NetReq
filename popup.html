@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <title>Netreq - Request Redirector</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="container">
-    <h1>Netreq</h1>
-    <p class="subtitle">Request URL Redirector</p>
+    <div class="header-section">
+      <h1>Netreq</h1>
+      <p class="subtitle">Request URL Redirector</p>
+      <button id="dashboardBtn" class="btn btn-icon-only" title="Open Dashboard for managing targets and viewing records">
+        <i class="fas fa-chart-bar"></i> Dashboard
+      </button>
+    </div>
     
     <div class="section">
       <label class="toggle-label">
@@ -19,27 +25,68 @@
     </div>
 
     <div class="section">
-      <label for="sourcePrefix">Source URL Prefix:</label>
-      <input 
-        type="text" 
-        id="sourcePrefix" 
-        class="input-field" 
-        placeholder="https://backendhach.com"
-        disabled
-      >
-      <small>Requests starting with this URL will be redirected</small>
+      <label for="sourcePrefix">
+        Source URL Prefix
+        <span class="tooltip-icon" title="Requests starting with this URL will be redirected. Example: https://api.example.com">?</span>
+      </label>
+      
+      <div class="url-selector">
+        <div class="url-input-group">
+          <input 
+            type="text" 
+            id="sourcePrefix" 
+            class="input-field" 
+            placeholder="https://backendhach.com"
+            disabled
+          >
+          <button id="refreshUrlsBtn" class="btn btn-icon" title="Click to load API URLs from this page" disabled>
+            <i class="fas fa-sync-alt"></i> Fetch
+          </button>
+        </div>
+        
+        <div id="urlDropdownContainer" class="url-dropdown-container">
+          <select id="urlDropdown" class="url-dropdown" disabled>
+            <option value="">-- Select URL from captured network requests --</option>
+          </select>
+          <small id="urlCount" class="url-count">
+            <strong>Tip:</strong> Click Fetch to see API calls from this page
+          </small>
+        </div>
+      </div>
+      
+      <small class="help-text">
+        <strong>Example:</strong> <code>https://api.example.com</code> will redirect all requests to that domain
+      </small>
     </div>
 
     <div class="section">
-      <label for="targetUrl">Target/Redirect URL:</label>
-      <input 
-        type="text" 
-        id="targetUrl" 
-        class="input-field" 
-        placeholder="https://example.com"
-        disabled
-      >
-      <small>Requests will be redirected to this URL</small>
+      <label for="targetUrl">
+        Target/Redirect URL
+        <span class="tooltip-icon" title="Requests will be redirected to this URL instead. Example: https://localhost:3000">?</span>
+      </label>
+
+      <div class="target-selector">
+        <input 
+          type="text" 
+          id="targetUrl" 
+          class="input-field" 
+          placeholder="https://example.com"
+          disabled
+        >
+      </div>
+
+      <div class="saved-targets-dropdown">
+        <select id="savedTargetsDropdown" class="url-dropdown">
+          <option value="">-- Or select from saved targets --</option>
+        </select>
+        <small id="savedTargetsCount" class="url-count">
+          Pro Tip: Save frequently used targets in Dashboard for quick selection
+        </small>
+      </div>
+
+      <small class="help-text">
+        <strong>Example:</strong> <code>https://localhost:3000</code> (your local development server)
+      </small>
     </div>
 
     <div class="section">

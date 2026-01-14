@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netreq Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="header-content">
+        <h1><i class="fas fa-chart-bar"></i> Netreq Dashboard</h1>
+        <p>Manage Targets & View Request Records</p>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-navigation">
+      <button class="tab-button active" data-tab="targets">
+        <i class="fas fa-bullseye"></i> Saved Targets
+      </button>
+      <button class="tab-button" data-tab="records">
+        <i class="fas fa-history"></i> Request Records
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+      
+      <!-- Targets Tab -->
+      <section id="targets-tab" class="tab-content active">
+        <div class="tab-header">
+          <h2>Manage Target URLs</h2>
+          <p>Save frequently used target URLs and use them in the extension popup</p>
+        </div>
+
+        <div class="targets-container">
+          <!-- Add Target Form -->
+          <div class="add-target-section">
+            <h3>Add New Target</h3>
+            <form id="addTargetForm" class="target-form">
+              <div class="form-group">
+                <label for="targetName">Target Name</label>
+                <input 
+                  type="text" 
+                  id="targetName" 
+                  placeholder="e.g., Production API, Development Server"
+                  required
+                >
+                <small>A friendly name to identify this target</small>
+              </div>
+
+              <div class="form-group">
+                <label for="targetUrl">Target URL</label>
+                <input 
+                  type="url" 
+                  id="targetUrl" 
+                  placeholder="https://api.example.com"
+                  required
+                >
+                <small>Full URL where requests will be redirected</small>
+              </div>
+
+              <div class="form-group">
+                <label for="targetDescription">Description</label>
+                <textarea 
+                  id="targetDescription" 
+                  placeholder="Optional notes about this target"
+                  rows="2"
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Target
+              </button>
+            </form>
+          </div>
+
+          <!-- Saved Targets List -->
+          <div class="saved-targets-section">
+            <h3>Your Saved Targets</h3>
+            <div id="targetsList" class="targets-list">
+              <p class="empty-state">No targets saved yet. Create your first target above!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Records Tab -->
+      <section id="records-tab" class="tab-content">
+        <div class="tab-header">
+          <h2>Request Records</h2>
+          <p>View the last 100 redirected requests with full details</p>
+        </div>
+
+        <div class="records-container">
+          <!-- Records Controls -->
+          <div class="records-controls">
+            <div class="control-group">
+              <button id="exportJsonBtn" class="btn btn-secondary">
+                <i class="fas fa-download"></i> Export as JSON
+              </button>
+              <button id="exportCsvBtn" class="btn btn-secondary">
+                <i class="fas fa-download"></i> Export as CSV
+              </button>
+              <button id="clearRecordsBtn" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Clear All
+              </button>
+            </div>
+
+            <div class="control-group">
+              <input 
+                type="text" 
+                id="searchRecords" 
+                placeholder="Search by URL, method, status..."
+                class="search-input"
+              >
+              <span id="recordCount" class="record-count">0 records</span>
+            </div>
+          </div>
+
+          <!-- Records Table -->
+          <div class="records-table-wrapper">
+            <table id="recordsTable" class="records-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Method</th>
+                  <th>Source URL</th>
+                  <th>Target URL</th>
+                  <th>Status</th>
+                  <th>Size</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody">
+                <tr>
+                  <td colspan="7" class="empty-state">No request records yet. Records appear here when requests are redirected.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination">
+            <button id="prevBtn" class="btn btn-small" disabled>Previous</button>
+            <span id="pageInfo" class="page-info">Page 1 of 1</span>
+            <button id="nextBtn" class="btn btn-small" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Request Details Modal -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Request Details</h2>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="details-section">
+          <h3>Request Information</h3>
+          <div id="requestInfo" class="info-grid"></div>
+        </div>
+
+        <div class="details-section">
+          <h3>Headers</h3>
+          <pre id="headersDetails" class="details-code"></pre>
+        </div>
+
+        <div class="details-section">
+          <h3>Payload</h3>
+          <pre id="payloadDetails" class="details-code"></pre>
+        </div>
+
+        <div class="details-section">
+          <h3>Response</h3>
+          <pre id="responseDetails" class="details-code"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="copyDetailsBtn" class="btn btn-secondary">
+          <i class="fas fa-copy"></i> Copy All
+        </button>
+        <button class="btn btn-primary close-modal-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

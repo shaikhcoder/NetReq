@@ -10,16 +10,24 @@ let config = {
   targetUrl: ''
 };
 
+// Store request records (last 100)
+let requestRecords = [];
+const MAX_RECORDS = 100;
+
+// Track if config has been loaded
+let configLoaded = false;
+
 console.log('[Netreq Background] Starting service worker...');
 
 // Load configuration from storage on startup
 chrome.storage.local.get(['netreqConfig'], (result) => {
   if (result.netreqConfig) {
     config = result.netreqConfig;
-    console.log('[Netreq Background] Configuration loaded:', config);
+    console.log('[Netreq Background] Configuration loaded from storage:', config);
   } else {
     console.log('[Netreq Background] No configuration found, using defaults');
   }
+  configLoaded = true;
 });
 
 // Listen for configuration updates from popup/options
@@ -35,8 +43,93 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     broadcastConfigToTabs(config);
     sendResponse({ success: true });
   } else if (request.action === 'getConfig') {
-    console.log('[Netreq Background] Sending current config');
-    sendResponse(config);
+    // Ensure config is loaded before responding
+    if (!configLoaded) {
+      chrome.storage.local.get(['netreqConfig'], (result) => {
+        if (result.netreqConfig) {
+          config = result.netreqConfig;
+          console.log('[Netreq Background] Config loaded on-demand:', config);
+        }
+        configLoaded = true;
+        console.log('[Netreq Background] Sending config:', config);
+        sendResponse(config);
+      });
+      return true; // Keep the message channel open for async response
+    } else {
+      console.log('[Netreq Background] Sending cached config:', config);
+      sendResponse(config);
+    }
+  } else if (request.action === 'getNetworkUrls') {
+    // Get captured network URLs from the active tab
+    console.log('[Netreq Background] Fetching network URLs...');
+    
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs.length === 0) {
+        console.log('[Netreq Background] No active tab found');
+        sendResponse({ urls: [] });
+        return;
+      }
+
+      const activeTab = tabs[0];
+      console.log('[Netreq Background] Getting network URLs for tab:', activeTab.id, activeTab.url);
+
+      // Send message to content script to get network URLs
+      chrome.tabs.sendMessage(
+        activeTab.id,
+        { action: 'getNetworkUrls' },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            console.error('[Netreq Background] Error getting network URLs:', chrome.runtime.lastError);
+            sendResponse({ urls: [] });
+          } else if (response) {
+            console.log('[Netreq Background] Network URLs received:', response.urls || []);
+            sendResponse({ urls: response.urls || [] });
+          } else {
+            console.log('[Netreq Background] No response from content script');
+            sendResponse({ urls: [] });
+          }
+        }
+      );
+    });
+    return true; // Keep the message channel open for async response
+  } else if (request.action === 'recordRequest') {
+    // Record a redirected request
+    console.log('[Netreq Background] Recording request:', request.record);
+    
+    const record = {
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+      timestamp: request.record.timestamp || Date.now(),
+      sourceUrl: request.record.sourceUrl,
+      targetUrl: request.record.targetUrl,
+      method: request.record.method || 'GET',
+      status: request.record.status || 0,
+      headers: request.record.headers || {},
+      payload: request.record.payload || null,
+      response: request.record.response || null,
+      size: request.record.size || 0
+    };
+
+    requestRecords.unshift(record); // Add to beginning
+    
+    // Keep only last 100 records
+    if (requestRecords.length > MAX_RECORDS) {
+      requestRecords = requestRecords.slice(0, MAX_RECORDS);
+    }
+
+    // Save to storage
+    chrome.storage.local.set({ netreqRecords: requestRecords }, () => {
+      console.log('[Netreq Background] Record saved. Total records:', requestRecords.length);
+      sendResponse({ success: true });
+    });
+    return true; // Keep message channel open
+  } else if (request.action === 'getRecords') {
+    // Return all stored records
+    chrome.storage.local.get(['netreqRecords'], (result) => {
+      const records = result.netreqRecords || [];
+      console.log('[Netreq Background] Sending records:', records.length);
+      sendResponse({ records });
+    });
+    return true; // Keep message channel open
   }
 });
 
